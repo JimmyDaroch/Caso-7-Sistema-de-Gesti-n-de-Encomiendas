@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- Propósito: estructura visual del panel de Administración.
+     Si se elimina: admin.js no tendría secciones ni controles donde mostrar datos. -->
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -70,6 +72,8 @@
     <div id="main-success" class="alert alert-success"></div>
 
     <!-- ══════════ DASHBOARD ══════════ -->
+    <!-- Propósito: muestra métricas y distribución de estados por departamento.
+         Si se elimina: el administrador perdería el resumen operativo. -->
     <section id="section-dashboard">
       <h2 class="section-title">📊 Dashboard</h2>
 
@@ -126,6 +130,8 @@
     </section>
 
     <!-- ══════════ REZAGADAS ══════════ -->
+    <!-- Propósito: lista encomiendas que superan el plazo de retiro.
+         Si se elimina: no se podrían gestionar visualmente los rezagos. -->
     <section id="section-rezagadas" style="display:none">
       <h2 class="section-title">
         ⚠️ Encomiendas Rezagadas
@@ -153,6 +159,8 @@
     </section>
 
     <!-- ══════════ RESIDENTES ══════════ -->
+    <!-- Propósito: alta, edición y activación/desactivación de residentes.
+         Si se elimina: CU11 quedaría incompleto en la interfaz. -->
     <section id="section-residentes" style="display:none">
       <h2 class="section-title">👥 Residentes</h2>
 
@@ -222,6 +230,8 @@
     </section>
 
     <!-- ══════════ CONFIGURACIÓN ══════════ -->
+    <!-- Propósito: permite configurar el plazo de rezago.
+         Si se elimina: el administrador no podría cambiar el umbral. -->
     <section id="section-configuracion" style="display:none">
       <h2 class="section-title">⚙️ Configuración</h2>
 
@@ -242,6 +252,8 @@
     </section>
 
     <!-- ══════════ AUDITORÍA ══════════ -->
+    <!-- Propósito: consulta la bitácora de operaciones.
+         Si se elimina: se perdería la vista de trazabilidad. -->
     <section id="section-auditoria" style="display:none">
       <h2 class="section-title">📋 Auditoría <span class="text-muted" style="font-size:.85rem">(últimos 50 registros)</span></h2>
 
@@ -263,6 +275,8 @@
     </section>
 
     <!-- ══════════ LEVANTAMIENTO ══════════ -->
+    <!-- Propósito: presenta entrevistas, encuestas y observaciones del levantamiento.
+         Si se elimina: desaparecería la evidencia del análisis del caso. -->
     <section id="section-levantamiento" style="display:none">
       <h2 class="section-title">📝 Levantamiento de Información</h2>
 
@@ -302,6 +316,8 @@
   </main>
 </div>
 
+<!-- Propósito: detalle de encomiendas de un departamento.
+     Si se elimina: el mapa del dashboard no podría abrir su detalle. -->
 <!-- MODAL: encomiendas por depto -->
 <div class="modal-overlay" id="modal-depto">
   <div class="modal-box" style="max-width:600px">
@@ -318,6 +334,8 @@
   </div>
 </div>
 
+<!-- Propósito: formulario de edición de un residente existente.
+     Si se elimina: el botón Editar no tendría dónde cargar ni guardar datos. -->
 <!-- MODAL: editar residente -->
 <div class="modal-overlay" id="modal-residente">
   <div class="modal-box" style="max-width:760px">

@@ -1,4 +1,6 @@
-// routes/configuracion.js — GET/PUT /api/configuracion/plazo_rezago
+// routes/configuracion.js — GET/PUT /api/configuracion/plazo_rezago.
+// Propósito: consulta y actualiza el umbral de días para marcar rezagos.
+// Si se elimina: el plazo dejaría de ser configurable desde Administración.
 const express = require('express');
 const { getDb } = require('../db');
 

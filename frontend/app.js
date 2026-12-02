@@ -1,5 +1,7 @@
 // ============================================================
-// app.js — Shared logic: auth, fetch helper, music, utils
+// app.js — lógica compartida.
+// Propósito: centraliza sesión, peticiones HTTP, escape de texto, mensajes y utilidades.
+// Si se elimina: las vistas no podrían autenticar, llamar a la API ni mostrar estados comunes.
 // ============================================================
 
 /* ── Session ──────────────────────────────────────────────── */

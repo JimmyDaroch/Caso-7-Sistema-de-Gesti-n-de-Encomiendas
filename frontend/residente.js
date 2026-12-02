@@ -1,4 +1,7 @@
-/** Lógica del portal de residente: datos propios, notificaciones y mensajería. */
+/**
+ * Lógica del portal de residente: datos propios, notificaciones y mensajería.
+ * Si se elimina: el residente solo vería el HTML, sin cargar información ni enviar mensajes.
+ */
 let residentSession;
 
 document.addEventListener('DOMContentLoaded', async () => {

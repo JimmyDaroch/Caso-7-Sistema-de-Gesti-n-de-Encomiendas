@@ -1,4 +1,6 @@
-// routes/dashboard.js — GET /api/dashboard
+// routes/dashboard.js — GET /api/dashboard.
+// Propósito: calcula las métricas y el resumen por departamento.
+// Si se elimina: el panel administrativo no mostraría estadísticas.
 const express = require('express');
 const { getDb } = require('../db');
 

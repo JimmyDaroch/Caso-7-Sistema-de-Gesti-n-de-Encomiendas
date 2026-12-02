@@ -1,4 +1,6 @@
-// routes/auth.js — POST /api/login
+// routes/auth.js — registro público, login y logout.
+// Propósito: controla identidad, credenciales, sesiones y permisos iniciales.
+// Si se elimina: nadie podría iniciar sesión ni registrar una solicitud de residente.
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb } = require('../db');

@@ -1,5 +1,7 @@
 // ============================================================
-// admin.js — Vista del Administrador
+// admin.js — Vista del Administrador.
+// Propósito: controla dashboard, residentes, rezagadas, configuración, auditoría y levantamiento.
+// Si se elimina: admin.html conservaría la estructura visual, pero no cargaría ni modificaría datos.
 // ============================================================
 
 let session = null;

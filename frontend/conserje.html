@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- Propósito: estructura visual de recepción, búsqueda, entrega y mensajes.
+     Si se elimina: conserje.js no tendría formularios ni tablas para operar. -->
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -68,6 +70,8 @@
     <div id="main-success" class="alert alert-success"></div>
 
     <!-- SECCIÓN: Registrar Recepción -->
+    <!-- Propósito: registra la llegada de una encomienda y dispara su aviso.
+         Si se elimina: el conserje no podría registrar recepciones. -->
     <section id="section-recepcion">
       <div class="card">
         <div class="card-header">
@@ -122,6 +126,8 @@
     </section>
 
     <!-- SECCIÓN: Buscar -->
+    <!-- Propósito: permite buscar y seleccionar encomiendas para consultar o entregar.
+         Si se elimina: se pierde la localización operativa de paquetes. -->
     <section id="section-buscar" style="display:none">
       <div class="card-header" style="margin-bottom:.75rem;padding:0">
         <span class="section-title">🔍 Buscar Encomiendas</span>
@@ -152,6 +158,8 @@
         </table>
       </div>
     </section>
+    <!-- Propósito: muestra conversaciones entre conserjería y residentes.
+         Si se elimina: no existiría comunicación desde la vista del conserje. -->
     <section id="section-mensajes" style="display:none">
       <h2 class="section-title">💬 Mensajes de residentes</h2>
       <div id="conserje-conversaciones"></div>
@@ -160,6 +168,8 @@
   </main>
 </div>
 
+<!-- Propósito: solicita quién retira y confirma la entrega.
+     Si se elimina: no se podría completar el flujo de entrega desde la interfaz. -->
 <!-- MODAL: Registrar Entrega -->
 <div class="modal-overlay" id="modal-entrega">
   <div class="modal-box">

@@ -1,4 +1,5 @@
 // Pruebas de autenticación, autorización, revocación y bloqueo temporal.
+// Si se elimina: se perdería la comprobación automática del acceso y las sesiones.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');

@@ -1,6 +1,7 @@
 /**
  * State de una encomienda.
- * Cada estado define las transiciones que puede ejecutar el dominio.
+ * Propósito: permite o bloquea transiciones según Pendiente, Rezagada o Entregada.
+ * Si se elimina: sería posible entregar dos veces o cambiar estados inválidos.
  */
 
 class EstadoPendiente {

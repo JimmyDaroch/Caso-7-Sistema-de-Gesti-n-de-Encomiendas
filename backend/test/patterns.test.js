@@ -1,4 +1,5 @@
 // Pruebas unitarias de los patrones usados en el flujo de encomiendas.
+// Si se elimina: no se verificarían Observer, State ni Strategy.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EncomiendaSubject } = require('../patterns/observer');

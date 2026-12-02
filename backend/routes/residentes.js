@@ -1,4 +1,6 @@
-// routes/residentes.js — GET /api/residentes, POST /api/residentes, GET /api/departamentos
+// routes/residentes.js — residentes, solicitudes, edición, estados y departamentos.
+// Propósito: permite al administrador mantener el padrón del edificio.
+// Si se elimina: CU11 y la gestión administrativa de residentes dejarían de funcionar.
 const express = require('express');
 const { getDb } = require('../db');
 

@@ -1,4 +1,5 @@
-// db.js — Inicializa SQLite (node:sqlite), crea tablas y precarga datos de ejemplo
+// db.js — Inicializa SQLite, crea tablas, aplica migraciones y carga datos de ejemplo.
+// Si se elimina: el backend no tendría persistencia ni estructura de datos.
 const { DatabaseSync } = require('node:sqlite');
 const bcrypt = require('bcryptjs');
 const path = require('path');
@@ -9,6 +10,8 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'encomiendas.db');
 let db;
 
 function getDb() {
+  // Propósito: abre una única conexión reutilizable y ejecuta la preparación inicial.
+  // Si se elimina: cada ruta tendría que abrir su propia base y la aplicación fallaría.
   if (!db) {
     db = new DatabaseSync(DB_PATH);
     db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
@@ -20,6 +23,8 @@ function getDb() {
 }
 
 function initSchema() {
+  // Propósito: crea las tablas base del sistema si todavía no existen.
+  // Si se elimina: las consultas INSERT/SELECT fallarían en una base nueva.
   db.exec(`
     CREATE TABLE IF NOT EXISTS ROL (
       id_rol   INTEGER PRIMARY KEY,
@@ -166,6 +171,8 @@ function initSchema() {
 }
 
 function migrateSchema() {
+  // Propósito: adapta bases antiguas agregando columnas e índices faltantes.
+  // Si se elimina: instalaciones anteriores podrían quedar incompatibles con el código actual.
   const columns = (table) => db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
   const addColumn = (table, name, definition) => {
     if (!columns(table).includes(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`);
@@ -238,6 +245,8 @@ function seedAllDeptResidents() {
 }
 
 function seedData() {
+  // Propósito: crea usuarios, departamentos, residentes, turnos y encomiendas de demostración.
+  // Si se elimina: una instalación vacía no tendría datos para probar el sistema.
   // Solo insertar si no hay datos
   const rolCount = db.prepare('SELECT COUNT(*) as c FROM ROL').get().c;
   const deptCount = db.prepare('SELECT COUNT(*) as c FROM DEPARTAMENTO').get().c;

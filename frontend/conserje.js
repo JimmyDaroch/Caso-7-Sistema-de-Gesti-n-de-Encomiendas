@@ -1,5 +1,7 @@
 // ============================================================
-// conserje.js — Vista del Conserje
+// conserje.js — Vista del Conserje.
+// Propósito: registra recepciones, consulta encomiendas y confirma entregas.
+// Si se elimina: el conserje no podría operar las encomiendas desde la interfaz.
 // ============================================================
 
 let session = null;

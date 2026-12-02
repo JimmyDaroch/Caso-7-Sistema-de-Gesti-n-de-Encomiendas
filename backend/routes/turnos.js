@@ -1,4 +1,7 @@
 /** Gestión de apertura, cierre y consulta de turnos. */
+// routes/turnos.js.
+// Propósito: cierra y consulta turnos de conserjería.
+// Si se elimina: no habría trazabilidad correcta por turno.
 const express = require('express');
 const { getDb } = require('../db');
 

@@ -1,6 +1,7 @@
 /**
  * Observer para eventos de encomiendas.
- * El sujeto no conoce los detalles de notificación ni auditoría.
+ * Propósito: desacopla la recepción de los avisos y la auditoría.
+ * Si se elimina: registrar una encomienda dejaría de generar historial y notificación.
  */
 
 class EncomiendaSubject {

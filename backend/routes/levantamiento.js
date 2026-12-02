@@ -1,4 +1,6 @@
-// routes/levantamiento.js — GET /api/levantamiento (datos estáticos)
+// routes/levantamiento.js — GET /api/levantamiento (datos estáticos).
+// Propósito: entrega preguntas y resultados del levantamiento para el panel admin.
+// Si se elimina: la sección de levantamiento quedaría vacía.
 const express = require('express');
 
 const router = express.Router();

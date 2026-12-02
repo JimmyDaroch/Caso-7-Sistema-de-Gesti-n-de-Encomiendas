@@ -1,7 +1,7 @@
 /**
  * Strategy de notificaciones.
- * Cada estrategia construye una notificación con el resultado real del canal.
- * La notificación interna es la única que se marca como enviada por el sistema.
+ * Propósito: selecciona el canal de aviso sin acoplarlo al registro de encomiendas.
+ * Si se elimina: el sistema no podría variar entre notificación interna, mensaje, llamada o correo.
  */
 
 class InternalNotificationStrategy {

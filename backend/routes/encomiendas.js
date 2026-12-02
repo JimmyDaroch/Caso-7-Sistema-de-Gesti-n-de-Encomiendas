@@ -1,4 +1,6 @@
-// routes/encomiendas.js
+// routes/encomiendas.js.
+// Propósito: registra, consulta, notifica, entrega y detecta encomiendas rezagadas.
+// Si se elimina: desaparece el flujo operativo principal de conserjería.
 // Patrones: State (validateTransition), Observer (notifyAndAudit), Strategy (NOTIFICATION_STRATEGIES)
 const express = require('express');
 const { getDb } = require('../db');

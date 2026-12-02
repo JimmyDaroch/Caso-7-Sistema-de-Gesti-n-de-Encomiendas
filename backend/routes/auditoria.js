@@ -1,4 +1,6 @@
-// routes/auditoria.js — GET /api/auditoria
+// routes/auditoria.js — GET /api/auditoria.
+// Propósito: entrega al administrador el historial de operaciones.
+// Si se elimina: se pierde la consulta de trazabilidad desde el panel administrativo.
 const express = require('express');
 const { getDb } = require('../db');
 

@@ -4,6 +4,9 @@
  * Los conserjes pueden responder conversaciones, pero no acceder a datos
  * privados fuera de las funciones operativas del sistema.
  */
+// routes/residente.js.
+// Propósito: limita al residente a sus encomiendas, avisos y conversaciones.
+// Si se elimina: desaparecería el portal privado del residente.
 const express = require('express');
 const { getDb } = require('../db');
 

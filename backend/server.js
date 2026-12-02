@@ -1,4 +1,6 @@
-// server.js — Express principal
+// server.js — Express principal.
+// Propósito: inicia el servidor, sirve el frontend, autentica sesiones y monta la API.
+// Si se elimina: la aplicación no tendría punto de entrada ni servidor HTTP.
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
@@ -7,10 +9,12 @@ const { getDb } = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware global
+// Propósito: convierte cuerpos JSON en req.body y limita el tamaño de entrada.
+// Si se elimina: los endpoints POST/PATCH no podrían leer JSON de forma segura.
 app.use(express.json({ limit: '100kb' }));
 
-// Sirve el frontend como estáticos
+// Propósito: publica HTML, JavaScript y CSS desde frontend/.
+// Si se elimina: el navegador no podría cargar la interfaz.
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // ── Middleware de autenticación ──────────────────────────────────────────────
@@ -39,7 +43,8 @@ function requireAuth(req, res, next) {
   next();
 }
 
-// ── Rutas ────────────────────────────────────────────────────────────────────
+// Propósito: registra las rutas públicas y protegidas del sistema.
+// Si se elimina una línea: desaparece el módulo API correspondiente.
 app.use('/api', require('./routes/auth'));
 app.use('/api', requireAuth, require('./routes/encomiendas'));
 app.use('/api', requireAuth, require('./routes/dashboard'));

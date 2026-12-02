@@ -1,6 +1,7 @@
 // Pruebas técnicas automatizadas de Etapa 2.
 // Ejecutan el servidor contra una SQLite temporal para comprobar el flujo
 // público de registro, aprobación administrativa y acceso del residente.
+// Si se elimina: se perdería la prueba integrada del registro de residentes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
