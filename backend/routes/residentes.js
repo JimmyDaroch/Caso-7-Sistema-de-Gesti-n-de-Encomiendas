@@ -4,6 +4,21 @@ const { getDb } = require('../db');
 
 const router = express.Router();
 
+const PUBLIC_RESIDENTE_COLUMNS = `
+  r.id_residente,
+  r.nombre,
+  r.apellidos,
+  r.id_departamento,
+  r.telefono,
+  r.correo,
+  r.medio_preferido,
+  r.rut,
+  r.tipo_residente,
+  r.activo,
+  r.fecha_registro,
+  r.estado_cuenta
+`;
+
 // GET /api/residentes (opcional ?departamento=id_departamento)
 router.get('/residentes', (req, res) => {
   if (![1, 2].includes(req.user.id_rol)) return res.status(403).json({ error: 'No tiene permiso para consultar residentes' });
@@ -15,13 +30,13 @@ router.get('/residentes', (req, res) => {
     if (rut) { clauses.push('r.rut LIKE ?'); params.push(`%${rut.replace(/[^0-9kK]/g, '')}%`); }
     if (piso) { clauses.push('CAST(d.numero / 100 AS INTEGER) = ?'); params.push(Number(piso)); }
     if (estado) { clauses.push('r.estado_cuenta = ?'); params.push(estado); }
-    return res.json(db.prepare(`SELECT r.*, d.numero AS numero_departamento, CAST(d.numero / 100 AS INTEGER) AS piso FROM RESIDENTE r JOIN DEPARTAMENTO d ON d.id_departamento = r.id_departamento WHERE ${clauses.join(' AND ')} ORDER BY r.nombre`).all(...params));
+    return res.json(db.prepare(`SELECT ${PUBLIC_RESIDENTE_COLUMNS}, d.numero AS numero_departamento, CAST(d.numero / 100 AS INTEGER) AS piso FROM RESIDENTE r JOIN DEPARTAMENTO d ON d.id_departamento = r.id_departamento WHERE ${clauses.join(' AND ')} ORDER BY r.nombre`).all(...params));
   }
   if (departamento) {
     const deptoNum = parseInt(departamento, 10);
     if (!deptoNum || deptoNum < 1) return res.json([]);
     const residentes = db.prepare(`
-      SELECT r.*, d.numero AS numero_departamento
+      SELECT ${PUBLIC_RESIDENTE_COLUMNS}, d.numero AS numero_departamento
       FROM RESIDENTE r
       JOIN DEPARTAMENTO d ON d.id_departamento = r.id_departamento
       WHERE r.id_departamento = ? OR d.numero = ?
@@ -30,7 +45,7 @@ router.get('/residentes', (req, res) => {
     return res.json(residentes);
   }
   const residentes = db.prepare(`
-    SELECT r.*, d.numero AS numero_departamento
+    SELECT ${PUBLIC_RESIDENTE_COLUMNS}, d.numero AS numero_departamento
     FROM RESIDENTE r
     JOIN DEPARTAMENTO d ON d.id_departamento = r.id_departamento
     ORDER BY r.nombre
@@ -76,7 +91,7 @@ router.post('/residentes', (req, res) => {
   if (usuario && password) dbtx.prepare('INSERT INTO USUARIO (nombre, usuario, password_hash, id_rol, id_residente) VALUES (?, ?, ?, 3, ?)').run(`${nombreTrim} ${apellidos || ''}`.trim(), usuario.trim(), dbtx.prepare('SELECT password_hash FROM RESIDENTE WHERE id_residente = ?').get(Number(result.lastInsertRowid)).password_hash, Number(result.lastInsertRowid));
 
   const residente = db.prepare(`
-    SELECT r.*, d.numero AS numero_departamento
+    SELECT ${PUBLIC_RESIDENTE_COLUMNS}, d.numero AS numero_departamento
     FROM RESIDENTE r
     JOIN DEPARTAMENTO d ON d.id_departamento = r.id_departamento
     WHERE r.id_residente = ?
@@ -109,6 +124,49 @@ router.patch('/solicitudes-registro/:id/rechazar', (req, res) => {
   if (req.user.id_rol !== 2) return res.status(403).json({ error: 'Solo el Administrador puede rechazar solicitudes' });
   const result = getDb().prepare("UPDATE SOLICITUD_REGISTRO SET estado = 'Rechazada', motivo_rechazo = ?, fecha_resolucion = ?, id_usuario_resolutor = ? WHERE id_solicitud = ? AND estado = 'Pendiente'").run(String(req.body.motivo || 'No indicado').slice(0, 500), new Date().toISOString(), req.user.id_usuario, Number(req.params.id));
   if (!result.changes) return res.status(404).json({ error: 'Solicitud pendiente no encontrada' }); res.json({ ok: true });
+});
+
+router.patch('/residentes/:id', (req, res) => {
+  if (req.user.id_rol !== 2) return res.status(403).json({ error: 'Solo el Administrador puede editar residentes' });
+  const db = getDb();
+  const id = Number(req.params.id);
+  const actual = db.prepare('SELECT * FROM RESIDENTE WHERE id_residente = ?').get(id);
+  if (!actual) return res.status(404).json({ error: 'Residente no encontrado' });
+
+  const nombre = typeof req.body.nombre === 'string' ? req.body.nombre.trim() : actual.nombre;
+  const apellidos = typeof req.body.apellidos === 'string' ? req.body.apellidos.trim() : (actual.apellidos || '');
+  const idDepartamento = req.body.id_departamento == null ? actual.id_departamento : parseInt(req.body.id_departamento, 10);
+  const telefono = req.body.telefono == null ? (actual.telefono || null) : String(req.body.telefono).trim() || null;
+  const correo = req.body.correo == null ? (actual.correo || null) : String(req.body.correo).trim() || null;
+  const medio = req.body.medio_preferido || actual.medio_preferido;
+  const rut = req.body.rut == null ? (actual.rut || null) : String(req.body.rut).replace(/[^0-9kK]/g, '').toUpperCase() || null;
+  const tipoResidente = req.body.tipo_residente || actual.tipo_residente || 'propietario';
+
+  if (!nombre || !idDepartamento || idDepartamento < 1) return res.status(400).json({ error: 'Nombre y departamento son obligatorios' });
+  if (!MEDIOS_VALIDOS.includes(medio)) return res.status(400).json({ error: 'Medio preferido inválido' });
+  if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return res.status(400).json({ error: 'Formato de correo inválido' });
+  if (rut && !/^\d{7,8}[0-9K]$/.test(rut)) return res.status(400).json({ error: 'El RUT chileno no es válido' });
+  if (!['propietario', 'arrendatario'].includes(tipoResidente)) return res.status(400).json({ error: 'Tipo de residente inválido' });
+  if (!db.prepare('SELECT id_departamento FROM DEPARTAMENTO WHERE id_departamento = ?').get(idDepartamento)) {
+    return res.status(400).json({ error: 'El departamento seleccionado no existe' });
+  }
+  if (rut && db.prepare('SELECT 1 FROM RESIDENTE WHERE rut = ? AND id_residente <> ?').get(rut, id)) {
+    return res.status(409).json({ error: 'El RUT ya está registrado' });
+  }
+
+  db.prepare(`
+    UPDATE RESIDENTE
+    SET nombre = ?, apellidos = ?, rut = ?, id_departamento = ?, telefono = ?, correo = ?, medio_preferido = ?, tipo_residente = ?
+    WHERE id_residente = ?
+  `).run(nombre, apellidos, rut, idDepartamento, telefono, correo, medio, tipoResidente, id);
+
+  const residente = db.prepare(`
+    SELECT ${PUBLIC_RESIDENTE_COLUMNS}, d.numero AS numero_departamento
+    FROM RESIDENTE r
+    JOIN DEPARTAMENTO d ON d.id_departamento = r.id_departamento
+    WHERE r.id_residente = ?
+  `).get(id);
+  return res.json(residente);
 });
 
 router.patch('/residentes/:id/estado', (req, res) => {

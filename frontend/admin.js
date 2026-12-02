@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   showSection('dashboard');
 
   el('form-residente').addEventListener('submit', agregarResidente);
+  el('form-editar-residente').addEventListener('submit', guardarEdicionResidente);
 
   injectMusicWidget();
 });
@@ -46,8 +47,9 @@ async function loadDepartamentosAdmin() {
     _deptosMap = {};
     deptos.forEach(d => { _deptosMap[d.id_departamento] = d.numero; });
 
-    const sel = el('res-depto');
-    if (sel) {
+    ['res-depto', 'edit-res-depto'].forEach(id => {
+      const sel = el(id);
+      if (!sel) return;
       sel.innerHTML = '<option value="">— Seleccione —</option>';
       deptos.forEach(d => {
         const o = document.createElement('option');
@@ -55,7 +57,7 @@ async function loadDepartamentosAdmin() {
         o.textContent = d.numero;
         sel.appendChild(o);
       });
-    }
+    });
   } catch (e) { console.warn('deptos load fail', e); }
 }
 
@@ -192,26 +194,86 @@ async function loadRezagadas() {
 ══════════════════════════════════════════════════════════ */
 async function loadResidentes() {
   const tbody = el('tbody-residentes');
-  tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Cargando…</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Cargando…</td></tr>';
   try {
     const list = await fetchAPI('GET', '/api/residentes');
+    window._residentes = list;
     await loadSolicitudes();
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Sin residentes registrados</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Sin residentes registrados</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(r => `
       <tr>
-        <td>${r.nombre}</td>
+        <td>${escapeHtml(`${r.nombre || ''} ${r.apellidos || ''}`.trim())}</td>
         <td>${_deptosMap[r.id_departamento] || r.id_departamento}</td>
-        <td>${r.telefono || '—'}</td>
-        <td>${r.correo   || '—'}</td>
-        <td><span class="badge-status badge-pendiente">${r.medio_preferido}</span></td>
+        <td>${escapeHtml(r.telefono || '—')}</td>
+        <td>${escapeHtml(r.correo || '—')}</td>
+        <td><span class="badge-status badge-pendiente">${escapeHtml(r.medio_preferido || '—')}</span></td>
+        <td><span class="badge-status ${r.estado_cuenta === 'Activa' ? 'badge-entregada' : 'badge-rezagada'}">${escapeHtml(r.estado_cuenta || 'Inactiva')}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="editarResidente(${r.id_residente})">Editar</button> <button class="btn ${r.estado_cuenta === 'Activa' ? 'btn-danger' : 'btn-admin'} btn-sm" onclick="alternarEstadoResidente(${r.id_residente}, '${r.estado_cuenta === 'Activa' ? 'Inactiva' : 'Activa'}')">${r.estado_cuenta === 'Activa' ? 'Desactivar' : 'Activar'}</button></td>
       </tr>`).join('');
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="5" class="empty-state text-danger">${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state text-danger">${escapeHtml(err.message)}</td></tr>`;
   }
 }
+
+function editarResidente(id) {
+  const residente = (window._residentes || []).find(r => Number(r.id_residente) === Number(id));
+  if (!residente) return showError('main-alert', 'No se encontró el residente seleccionado.');
+  el('edit-residente-id').value = residente.id_residente;
+  el('edit-res-nombre').value = residente.nombre || '';
+  el('edit-res-apellidos').value = residente.apellidos || '';
+  el('edit-res-rut').value = residente.rut || '';
+  el('edit-res-depto').value = residente.id_departamento || '';
+  el('edit-res-tel').value = residente.telefono || '';
+  el('edit-res-correo').value = residente.correo || '';
+  el('edit-res-medio').value = residente.medio_preferido || 'mensaje';
+  el('modal-residente').classList.add('open');
+}
+
+function closeResidenteModal() {
+  el('modal-residente').classList.remove('open');
+}
+
+async function guardarEdicionResidente(e) {
+  e.preventDefault();
+  const id = el('edit-residente-id').value;
+  const body = {
+    nombre: el('edit-res-nombre').value.trim(),
+    apellidos: el('edit-res-apellidos').value.trim(),
+    rut: el('edit-res-rut').value.trim(),
+    id_departamento: parseInt(el('edit-res-depto').value, 10),
+    telefono: el('edit-res-tel').value.trim(),
+    correo: el('edit-res-correo').value.trim(),
+    medio_preferido: el('edit-res-medio').value
+  };
+  if (!body.nombre || !body.id_departamento) return showError('main-alert', 'Nombre y departamento son obligatorios.');
+  try {
+    await fetchAPI('PATCH', `/api/residentes/${id}`, body);
+    closeResidenteModal();
+    showSuccess('main-success', '✅ Datos del residente actualizados.');
+    await loadResidentes();
+  } catch (err) {
+    showError('main-alert', err.message);
+  }
+}
+
+async function alternarEstadoResidente(id, estado) {
+  const accion = estado === 'Activa' ? 'activar' : 'desactivar';
+  if (!confirm(`¿Desea ${accion} la cuenta de este residente?`)) return;
+  try {
+    await fetchAPI('PATCH', `/api/residentes/${id}/estado`, { estado });
+    showSuccess('main-success', `✅ Cuenta ${estado === 'Activa' ? 'activada' : 'desactivada'}.`);
+    await loadResidentes();
+  } catch (err) {
+    showError('main-alert', err.message);
+  }
+}
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal-residente') closeResidenteModal();
+});
 
 async function agregarResidente(e) {
   e.preventDefault();

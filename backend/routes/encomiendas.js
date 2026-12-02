@@ -79,7 +79,7 @@ router.get('/encomiendas', (req, res) => {
   return res.json(encomiendas);
 });
 
-const TIPOS_VALIDOS = ['Caja', 'Sobre', 'Encomienda', 'Electrónico', 'Otro', 'Paquete'];
+const TIPOS_VALIDOS = ['Carta', 'Documento', 'Paquete', 'Encomienda'];
 const TAMANOS_VALIDOS = ['Pequeño', 'Mediano', 'Grande'];
 
 // ── POST /api/encomiendas ─────────────────────────────────────────────────────
@@ -93,19 +93,16 @@ router.post('/encomiendas', (req, res) => {
   const deptoId = parseInt(id_departamento, 10);
   const destTrim = typeof nombre_destinatario === 'string' ? nombre_destinatario.trim() : '';
   const obsTrim = typeof observacion === 'string' ? observacion.trim().slice(0, 200) : null;
-  const tipoEntrada = tipo === 'Elect\\u00f3nico' ? 'Electr\\u00f3nico' : tipo;
-  const tamanoEntrada = tamano === 'Peque\\u00f1o' ? 'Peque\\u00f1o' : tamano;
-
   if (!deptoId || deptoId < 1 || !destTrim || !tipo || !tamano) {
     return res.status(400).json({ error: 'Faltan campos requeridos: id_departamento, nombre_destinatario, tipo, tamano' });
   }
   if (destTrim.length > 80) {
     return res.status(400).json({ error: 'nombre_destinatario no puede superar 80 caracteres' });
   }
-  if (!TIPOS_VALIDOS.includes(tipo) && tipoEntrada !== 'Electr\\u00f3nico') {
+  if (!TIPOS_VALIDOS.includes(tipo)) {
     return res.status(400).json({ error: 'Tipo de encomienda inválido' });
   }
-  if (!TAMANOS_VALIDOS.includes(tamano) && tamanoEntrada !== 'Peque\\u00f1o') {
+  if (!TAMANOS_VALIDOS.includes(tamano)) {
     return res.status(400).json({ error: 'Tamaño de encomienda inválido' });
   }
 
@@ -132,7 +129,7 @@ router.post('/encomiendas', (req, res) => {
     const result = db.prepare(`
       INSERT INTO ENCOMIENDA (id_departamento, id_residente, nombre_destinatario, tipo, tamano, estado, fecha_recepcion, id_usuario_recepcion, id_turno_recepcion, observacion)
       VALUES (?, ?, ?, ?, ?, 'Pendiente', ?, ?, ?, ?)
-    `).run(deptoId, resIdValid, destTrim, tipoEntrada, tamanoEntrada, fechaRecepcion, userId, turno.id_turno, obsTrim || null);
+    `).run(deptoId, resIdValid, destTrim, tipo, tamano, fechaRecepcion, userId, turno.id_turno, obsTrim || null);
 
     const encomiendaId = Number(result.lastInsertRowid);
     const encomienda = db.prepare('SELECT * FROM ENCOMIENDA WHERE id_encomienda = ?').get(encomiendaId);

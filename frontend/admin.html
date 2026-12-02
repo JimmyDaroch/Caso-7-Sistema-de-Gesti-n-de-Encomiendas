@@ -206,10 +206,12 @@
               <th>Teléfono</th>
               <th>Correo</th>
               <th>Contacto</th>
+              <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody id="tbody-residentes">
-            <tr><td colspan="5" class="empty-state">Cargando…</td></tr>
+            <tr><td colspan="7" class="empty-state">Cargando…</td></tr>
           </tbody>
         </table>
       </div>
@@ -313,6 +315,29 @@
         <tbody id="modal-depto-body"></tbody>
       </table>
     </div>
+  </div>
+</div>
+
+<!-- MODAL: editar residente -->
+<div class="modal-overlay" id="modal-residente">
+  <div class="modal-box" style="max-width:760px">
+    <div class="modal-header">
+      <span class="modal-title">Editar residente</span>
+      <button class="modal-close" type="button" onclick="closeResidenteModal()">✕</button>
+    </div>
+    <form id="form-editar-residente" novalidate>
+      <input type="hidden" id="edit-residente-id" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+        <div class="form-group"><label for="edit-res-nombre">Nombres *</label><input type="text" id="edit-res-nombre" class="form-control" required /></div>
+        <div class="form-group"><label for="edit-res-apellidos">Apellidos</label><input type="text" id="edit-res-apellidos" class="form-control" /></div>
+        <div class="form-group"><label for="edit-res-rut">RUT</label><input type="text" id="edit-res-rut" class="form-control" /></div>
+        <div class="form-group"><label for="edit-res-depto">Departamento *</label><select id="edit-res-depto" class="form-control" required><option value="">— Seleccione —</option></select></div>
+        <div class="form-group"><label for="edit-res-tel">Teléfono</label><input type="text" id="edit-res-tel" class="form-control" /></div>
+        <div class="form-group"><label for="edit-res-correo">Correo</label><input type="email" id="edit-res-correo" class="form-control" /></div>
+        <div class="form-group"><label for="edit-res-medio">Medio preferido *</label><select id="edit-res-medio" class="form-control" required><option value="mensaje">Mensaje</option><option value="llamada">Llamada</option><option value="correo">Correo</option><option value="WhatsApp">WhatsApp</option></select></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeResidenteModal()">Cancelar</button><button type="submit" class="btn btn-admin">Guardar cambios</button></div>
+    </form>
   </div>
 </div>
 

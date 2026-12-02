@@ -322,20 +322,20 @@ function seedData() {
   const encomiendas = [
     // Rezagadas (>7 días, estado Pendiente)
     { depto: 101, res: 0, dest: 'María González', tipo: 'Paquete', tam: 'Grande', est: 'Pendiente', dias: 10, obs: 'Caja frágil' },
-    { depto: 203, res: 1, dest: 'Carlos Pérez', tipo: 'Sobre', tam: 'Pequeño', est: 'Pendiente', dias: 8, obs: null },
+    { depto: 203, res: 1, dest: 'Carlos Pérez', tipo: 'Documento', tam: 'Pequeño', est: 'Pendiente', dias: 8, obs: null },
     { depto: 305, res: 2, dest: 'Ana Martínez', tipo: 'Paquete', tam: 'Mediano', est: 'Pendiente', dias: 12, obs: 'Requiere firma' },
     // Pendientes recientes
     { depto: 410, res: 3, dest: 'Luis Rodríguez', tipo: 'Paquete', tam: 'Pequeño', est: 'Pendiente', dias: 1, obs: null },
-    { depto: 502, res: 4, dest: 'Sofía Hernández', tipo: 'Sobre', tam: 'Mediano', est: 'Pendiente', dias: 2, obs: 'Contiene documentos' },
+    { depto: 502, res: 4, dest: 'Sofía Hernández', tipo: 'Documento', tam: 'Mediano', est: 'Pendiente', dias: 2, obs: 'Contiene documentos' },
     { depto: 608, res: 5, dest: 'Diego López', tipo: 'Paquete', tam: 'Grande', est: 'Pendiente', dias: 3, obs: null },
     { depto: 101, res: 0, dest: 'María González', tipo: 'Paquete', tam: 'Mediano', est: 'Pendiente', dias: 4, obs: null },
-    { depto: 203, res: 1, dest: 'Carlos Pérez', tipo: 'Caja', tam: 'Grande', est: 'Pendiente', dias: 0, obs: 'Frágil' },
+    { depto: 203, res: 1, dest: 'Carlos Pérez', tipo: 'Carta', tam: 'Grande', est: 'Pendiente', dias: 0, obs: 'Frágil' },
     // Entregadas
     { depto: 305, res: 2, dest: 'Ana Martínez', tipo: 'Paquete', tam: 'Pequeño', est: 'Entregada', dias: 15, obs: null },
-    { depto: 410, res: 3, dest: 'Luis Rodríguez', tipo: 'Sobre', tam: 'Mediano', est: 'Entregada', dias: 20, obs: null },
+    { depto: 410, res: 3, dest: 'Luis Rodríguez', tipo: 'Documento', tam: 'Mediano', est: 'Entregada', dias: 20, obs: null },
     { depto: 502, res: 4, dest: 'Sofía Hernández', tipo: 'Paquete', tam: 'Grande', est: 'Entregada', dias: 10, obs: null },
-    { depto: 608, res: 5, dest: 'Diego López', tipo: 'Caja', tam: 'Pequeño', est: 'Entregada', dias: 7, obs: 'Recogido por familiar' },
-    { depto: 101, res: 0, dest: 'María González', tipo: 'Sobre', tam: 'Grande', est: 'Entregada', dias: 5, obs: null },
+    { depto: 608, res: 5, dest: 'Diego López', tipo: 'Carta', tam: 'Pequeño', est: 'Entregada', dias: 7, obs: 'Recogido por familiar' },
+    { depto: 101, res: 0, dest: 'María González', tipo: 'Documento', tam: 'Grande', est: 'Entregada', dias: 5, obs: null },
     { depto: 203, res: 1, dest: 'Carlos Pérez', tipo: 'Paquete', tam: 'Mediano', est: 'Entregada', dias: 6, obs: null },
     { depto: 305, res: 2, dest: 'Ana Martínez', tipo: 'Paquete', tam: 'Grande', est: 'Entregada', dias: 9, obs: 'Firmado' },
   ];
