@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conserje — Sistema de Encomiendas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="conserje-layout">
+
+<div class="app-layout">
+
+  <!-- HEADER -->
+  <header class="app-header conserje-header">
+    <div class="header-brand">
+      <span>📦</span>
+      <span>Encomiendas</span>
+    </div>
+    <div class="header-user">
+      <span id="hdr-name"></span>
+      <span class="badge" id="hdr-turno"></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()" style="color:#fff;border-color:rgba(255,255,255,.4)">
+        🔓 Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar">
+    <nav class="sidebar-nav">
+      <ul>
+        <li id="nav-recepcion" class="active">
+          <button onclick="showSection('recepcion')">
+            <span class="nav-icon">📥</span> Registrar Recepción
+          </button>
+        </li>
+        <li id="nav-buscar">
+          <button onclick="showSection('buscar')">
+            <span class="nav-icon">🔍</span> Buscar Encomiendas
+          </button>
+        </li>
+        <li id="nav-mensajes"><button onclick="showSection('mensajes')">💬 Mensajes</button></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- Metric Cards -->
+    <div class="cards-row" id="metric-cards">
+      <div class="metric-card amber">
+        <span class="metric-label">Pendientes</span>
+        <span class="metric-value" id="cnt-pendientes">—</span>
+      </div>
+      <div class="metric-card green">
+        <span class="metric-label">Entregadas hoy</span>
+        <span class="metric-value" id="cnt-entregadas">—</span>
+      </div>
+      <div class="metric-card red">
+        <span class="metric-label">Rezagadas</span>
+        <span class="metric-value" id="cnt-rezagadas">—</span>
+      </div>
+    </div>
+
+    <!-- Alert -->
+    <div id="main-alert" class="alert alert-danger"></div>
+    <div id="main-success" class="alert alert-success"></div>
+
+    <!-- SECCIÓN: Registrar Recepción -->
+    <section id="section-recepcion">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📥 Registrar Encomienda Recibida</span>
+        </div>
+        <form id="form-recepcion" novalidate>
+          <div class="form-group">
+            <label for="sel-depto">Departamento *</label>
+            <select id="sel-depto" class="form-control" required>
+              <option value="">— Seleccione —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sel-residente">Residente</label>
+            <select id="sel-residente" class="form-control">
+              <option value="">— Seleccione residente —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inp-destinatario">Nombre destinatario *</label>
+            <input type="text" id="inp-destinatario" class="form-control"
+                   placeholder="Nombre de quien recibe" maxlength="80" required />
+          </div>
+          <div class="form-group">
+            <label for="sel-tipo">Tipo *</label>
+            <select id="sel-tipo" class="form-control" required>
+              <option value="">— Tipo —</option>
+              <option>Caja</option>
+              <option>Sobre</option>
+              <option>Encomienda</option>
+              <option>Electrónico</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sel-tamano">Tamaño *</label>
+            <select id="sel-tamano" class="form-control" required>
+              <option value="">— Tamaño —</option>
+              <option>Pequeño</option>
+              <option>Mediano</option>
+              <option>Grande</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inp-obs">Observación (opcional)</label>
+            <textarea id="inp-obs" class="form-control" rows="2" maxlength="200" placeholder="Notas adicionales..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-registrar">
+            📥 Registrar Encomienda
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: Buscar -->
+    <section id="section-buscar" style="display:none">
+      <div class="card-header" style="margin-bottom:.75rem;padding:0">
+        <span class="section-title">🔍 Buscar Encomiendas</span>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="search-q" class="form-control" placeholder="Buscar por depto, nombre, estado…" />
+        <button class="btn btn-primary" onclick="buscarEncomiendas()">🔍 Buscar</button>
+        <button class="btn btn-outline" onclick="document.getElementById('search-q').value=''; buscarEncomiendas()">Limpiar</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tabla-encomiendas">
+          <thead>
+            <tr>
+              <th>Depto</th>
+              <th>Destinatario</th>
+              <th>Tipo</th>
+              <th>Tamaño</th>
+              <th>Estado</th>
+              <th>Recibida hace</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-encomiendas">
+            <tr><td colspan="7" class="empty-state">Use el buscador para ver encomiendas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section id="section-mensajes" style="display:none">
+      <h2 class="section-title">💬 Mensajes de residentes</h2>
+      <div id="conserje-conversaciones"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL: Registrar Entrega -->
+<div class="modal-overlay" id="modal-entrega">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">📤 Registrar Entrega</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label for="inp-retira">Nombre de quien retira *</label>
+      <input type="text" id="inp-retira" class="form-control" placeholder="Nombre completo" maxlength="80" required />
+    </div>
+    <div id="modal-alert" class="alert alert-danger"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-confirmar-entrega" onclick="confirmarEntrega()">
+        ✅ Confirmar Entrega
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="conserje.js"></script>
+</body>
+</html>
